@@ -2,7 +2,58 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عطارة المغازي — التشغيل</title>
-<style>html,body{margin:0;padding:0;height:100%;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
-</head><body>
+<link rel="manifest" href="manifest-operation.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="عطارة المغازي">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1b5e20">
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif}
+iframe{border:0;width:100%;height:100%;display:block}
+#iosBar,#notifBar{display:none;position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;background:#1b5e20;color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.7;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#iosBar b{font-size:16px} #iosBar .x,#notifBar .x{float:left;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+#notifBtn{background:#fff;color:#1b5e20;border:0;border-radius:10px;padding:9px 18px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:6px}
+</style></head><body>
 <iframe src="https://script.google.com/macros/s/AKfycbyn6PC_QW-ODOeacw4qtxBfMqbaJ7N7x4_uRUDNovje7DoEIDqbwu2hIM9Q0tEwFE2SmQ/exec" allow="geolocation; camera; microphone; clipboard-write"></iframe>
+<div id="iosBar"><button class="x" onclick="document.getElementById('iosBar').style.display='none'">✕</button>
+<b>📱 عشان توصلك إشعارات الطلبات على الآيفون:</b><br>
+1) دوس زرار المشاركة <b>⬆️</b> تحت في سفاري<br>
+2) اختار <b>Add to Home Screen</b> (إضافة إلى الشاشة الرئيسية)<br>
+3) افتح «عطارة المغازي» من الأيقونة الجديدة ووافق على الإشعارات 🔔</div>
+<div id="notifBar"><button class="x" onclick="document.getElementById('notifBar').style.display='none'">✕</button>
+<b>🔔 فعّل إشعارات الطلبات الجديدة</b><br>
+<button id="notifBtn">تفعيل الإشعارات</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script>
+var SUBSCRIBE = true;
+var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+if (SUBSCRIBE && isIOS && !standalone) {
+  document.getElementById('iosBar').style.display = 'block';
+}
+function enablePush() {
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
+  Notification.requestPermission().then(function(p) {
+    if (p !== 'granted') return;
+    firebase.initializeApp({apiKey:"AIzaSyD8pvY23kj71-cZfQUVpee-VUhBbWYICy0",authDomain:"attar-almoghazy.firebaseapp.com",projectId:"attar-almoghazy",storageBucket:"attar-almoghazy.firebasestorage.app",messagingSenderId:"1086373076781",appId:"1:1086373076781:web:9c8a9c4a6d2fe30b17da4"});
+    navigator.serviceWorker.register('firebase-messaging-sw.js').then(function(reg) {
+      return firebase.messaging().getToken({ vapidKey: 'BNUijdY4AE9gHzrowlDbx6mZI2x7sqiYCDNS-wouz8_BNORuVOcO9PYjKuhAXmSmkztwpZ9TRPBdUWb5N_oAMYY', serviceWorkerRegistration: reg });
+    }).then(function(token) {
+      if (!token) return;
+      localStorage.setItem('fcm_web_token', token);
+      fetch('https://script.google.com/macros/s/AKfycbyR-Ms6RuS75YTOh6WvH4PMdDTc1gd72QAjPqQLLAmzB9HYl0t8Jjoae4x3dhxi-Tk5FQ/exec', { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'subscribeTopic', token: token}) });
+      document.getElementById('notifBar').innerHTML = '<b>✅ الإشعارات اتفعّلت</b>';
+      setTimeout(function(){ document.getElementById('notifBar').style.display='none'; }, 2500);
+    }).catch(function(e){ console.log('push', e); });
+  });
+}
+if (SUBSCRIBE && (!isIOS || standalone) && 'Notification' in window && Notification.permission === 'default') {
+  document.getElementById('notifBar').style.display = 'block';
+  document.getElementById('notifBtn').onclick = enablePush;
+} else if (SUBSCRIBE && 'Notification' in window && Notification.permission === 'granted' && !localStorage.getItem('fcm_web_token')) {
+  enablePush();
+}
+</script>
 </body></html>
