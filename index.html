@@ -15,7 +15,8 @@ iframe{border:0;position:absolute;top:0;left:0;width:100%;height:100%;height:100
 #iosBar b{font-size:16px} #iosBar .x,#notifBar .x{float:left;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 #notifBtn{background:#fff;color:#1b5e20;border:0;border-radius:10px;padding:9px 18px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:6px}
 </style></head><body>
-<iframe src="https://script.google.com/macros/s/AKfycbyR-Ms6RuS75YTOh6WvH4PMdDTc1gd72QAjPqQLLAmzB9HYl0t8Jjoae4x3dhxi-Tk5FQ/exec" allow="geolocation; camera; microphone; clipboard-write"></iframe>
+<iframe id="appFrame" allow="geolocation; camera; microphone; clipboard-write"></iframe>
+<script>document.getElementById('appFrame').src = 'https://script.google.com/macros/s/AKfycbyR-Ms6RuS75YTOh6WvH4PMdDTc1gd72QAjPqQLLAmzB9HYl0t8Jjoae4x3dhxi-Tk5FQ/exec' + location.search;</script>
 <div id="iosBar"><button class="x" onclick="document.getElementById('iosBar').style.display='none'">✕</button>
 <b>📱 عشان توصلك إشعارات الطلبات على الآيفون:</b><br>
 1) دوس زرار المشاركة <b>⬆️</b> تحت في سفاري<br>
